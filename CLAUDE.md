@@ -17,7 +17,7 @@ Converts a JPEG, either a drawing or a photo, into a 3D-printable `output.scad`.
 - `steps/`: a picture of each stage, plus `progress.html`, which explains them in order. Replaced on every run.
 - `archive/`: previous results, named `output_<timestamp>.scad`.
 - `examples/`: copies of the abstract drawings for the public GitHub repo. Only add pictures the user has approved, as copies without metadata: the originals contain GPS locations. The originals stay out of git.
-- `examples/input_4_steps/`: the progress pictures and page for `examples/input_4.jpeg --stand`, shown in the README. Refresh them, and the README table, when a stage changes.
+- `examples/input_4_steps/`: the progress pictures and page for `examples/input_4.jpeg --stand`, shown in the README. Refresh them, and the README table, when a stage changes. GitHub Pages serves the page at https://niklasdorsch3.github.io/inkyon/examples/input_4_steps/progress.html, updated on every push to `main`.
 - `README.md`: introduction for people who find the project on GitHub. Keep it in step with the options above.
 
 ## Running

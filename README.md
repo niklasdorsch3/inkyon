@@ -71,8 +71,7 @@ This is `examples/input_4.jpeg` with `--stand`, from drawing to finished model:
 </tr>
 </table>
 
-The same steps as a web page: [progress.html](examples/input_4_steps/progress.html). GitHub shows
-its code, so download it and open it in your browser.
+[See the same steps as a web page](https://niklasdorsch3.github.io/inkyon/examples/input_4_steps/progress.html)
 
 Every run makes this page for your own drawing, in `steps/progress.html`.
 
