@@ -12,3 +12,6 @@ steps/
 *.jpeg
 *.JPG
 *.JPEG
+
+# Example drawings, with location and camera details removed
+!examples/*.jpeg

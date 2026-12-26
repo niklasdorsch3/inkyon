@@ -22,6 +22,12 @@ Put a JPEG in this folder and run:
 uv run convert.py drawing.jpg
 ```
 
+No drawing at hand? Try one from `examples/`:
+
+```bash
+uv run convert.py examples/input_4.jpeg --stand
+```
+
 This makes `output.scad`. Open it in OpenSCAD, press **F6**, then **F7** to save an STL.
 
 | Option | What it does |
