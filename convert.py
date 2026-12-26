@@ -84,10 +84,10 @@ SUBJECT_TUNNELS = 2
 STAND_DEPTH = 45.0      # front to back when standing (height while printing)
 STAND_WIDTH = (0.45, 60.0, 110.0)  # share of the model's width, least, most
 STAND_THICKNESS = 8.0
-STAND_SLOPE = 10.0      # how far the foot curves out into the landscape
+STAND_SLOPE = 4.0       # how far the foot curves out where it meets the bed
+STAND_GAP = 4.0         # open space between the foot and the landscape; only the
+                        # trunk and its branches cross it
 STAND_LEAN = 5.0        # degrees forwards, to bring the weight over the foot
-STAND_CONTACT = 200.0   # mm^2 of solid landscape needed to carry the weight;
-                        # thinner tips beyond that are cut off
 TRUNK_WIDTH = 13.0      # tree-like trunk from the foot to the centre of the model
 TRUNK_ROOTS = 14.0      # extra width where it grows out of the foot
 TRUNK_BEND = 0.15       # how much it curves, as a share of its length
@@ -808,17 +808,14 @@ def strand(start, end, width, roots, bend):
 def grow_trunk(solid, sole, left, right):
     """A trunk with two branches, from the foot to the centre of the landscape."""
     ground = unary_union([footprint(p) for p in solid.decompose()])
-    ground = ground.intersection(shapely.box(-1e4, sole, 1e4, 1e4))
     firm = ground.buffer(-2.5)
     if firm.is_empty:
         firm = ground
-    centre = centre_of_gravity(solid.trim_by_plane((0, 1, 0), sole))[:2]
+    centre = centre_of_gravity(solid)[:2]
     foot_top = sole + STAND_THICKNESS
     middle = (left + right) / 2
     # End inside solid ground, not in an open gap.
     end = shapely.ops.nearest_points(firm, shapely.Point(centre))[0].coords[0]
-    if end[1] < foot_top + TRUNK_WIDTH:
-        return Manifold(), Polygon()
     bend = TRUNK_BEND if end[0] <= middle else -TRUNK_BEND
     trunk, outline, points = strand((middle, foot_top - 3), end, TRUNK_WIDTH,
                                     TRUNK_ROOTS, bend)
@@ -846,24 +843,14 @@ def add_stand(solid, tunnels):
     # Specks that will be dropped later must not carry the foot.
     solid = Manifold.batch_boolean(
         [p for p in solid.decompose() if footprint(p).area >= MIN_PIECE], OpType.Add)
-    low_x, low_y, _, high_x, high_y, _ = solid.bounding_box()
-    upright = solid.rotate((90, 0, 0))  # y becomes z
-    for contact in np.arange(low_y + 1, (low_y + high_y) / 2, 1.0):
-        if upright.slice(contact).area() >= STAND_CONTACT:
-            break
-    else:
-        print("WARNING: no solid place for the stand; try another --stand side")
-        contact = low_y + 1
-    x0, _, x1, _ = upright.slice(contact).bounds()
-    # The foot overlaps the landscape, and its sole is just outside it.
-    sole = contact - STAND_THICKNESS / 2
+    low_x, low_y, _, high_x, _, top = solid.bounding_box()
+    lean = np.tan(np.radians(STAND_LEAN))
+    sole = low_y - STAND_GAP - STAND_THICKNESS - max(STAND_SLOPE, top * lean)
 
     share, least, most = STAND_WIDTH
     width = np.clip(share * (high_x - low_x), least, most)
-    middle = centre_of_gravity(solid.trim_by_plane((0, 1, 0), sole))[0]
-    left = min(middle - width / 2, x0)
-    right = max(middle + width / 2, x1)
-    lean = np.tan(np.radians(STAND_LEAN))
+    middle = centre_of_gravity(solid)[0]
+    left, right = middle - width / 2, middle + width / 2
     foot, step, shapes = Manifold(), 1.0, []
     for z in np.arange(0, STAND_DEPTH, step):
         t = (z + step / 2) / STAND_DEPTH

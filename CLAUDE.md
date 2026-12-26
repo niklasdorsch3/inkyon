@@ -17,6 +17,7 @@ Converts a JPEG, either a drawing or a photo, into a 3D-printable `output.scad`.
 - `steps/`: a picture of each stage, plus `progress.html`, which explains them in order. Replaced on every run.
 - `archive/`: previous results, named `output_<timestamp>.scad`.
 - `examples/`: copies of the abstract drawings for the public GitHub repo. Only add pictures the user has approved, as copies without metadata: the originals contain GPS locations. The originals stay out of git.
+- `examples/input_4_steps/`: the progress pictures and page for `examples/input_4.jpeg --stand`, shown in the README. Refresh them, and the README table, when a stage changes.
 - `README.md`: introduction for people who find the project on GitHub. Keep it in step with the options above.
 
 ## Running
@@ -41,7 +42,7 @@ Dependencies are declared inside `convert.py`; `uv` installs them automatically.
 - Overhangs and tunnels, but it must always print **without supports**.
 - No bottom platform: the landscape itself stands on the print bed, as one connected piece.
 - Not too detailed, and not too many polygons.
-- An optional stand on one side, so the finished print can stand up. It is a flag, off by default. The foot connects to the centre of the model with an organic, tree-like trunk.
+- An optional stand on one side, so the finished print can stand up. It is a flag, off by default. The foot connects to the centre of the model with an organic, tree-like trunk, and nothing else touches the foot.
 - Photos: only the main subject, such as the dog. No shadows and no ground.
 
 ## Script behaviour
@@ -58,7 +59,7 @@ Dependencies are declared inside `convert.py`; `uv` installs them automatically.
 5. Trim it to a curved outer border and cut away the floor, leaving open gaps in the valleys.
 6. Cut winding, arched tunnels through the high ground.
 7. Round everything off, and limit every overhang to `MAX_OVERHANG`.
-   - **Only with `--stand`** (settings start with `STAND_`, `TRUNK_`, `BRANCH_` and `SPINE_`): before the rounding, `add_stand()` adds a wide foot at the first place on that side that is solid enough, cutting off thinner tips beyond it. `grow_trunk()` grows a curved trunk from the middle of the foot to the centre of the model, with up to two branches; branches are skipped where the landscape already reaches the foot. The model leans 5° forwards so its weight is over the foot. After the rounding, `weak_spots()` looks for parts that would snap, `spine()` thickens them, and the rounding is repeated. The sole is then cut flat. The script prints how far the print can tilt before it falls over.
+   - **Only with `--stand`** (settings start with `STAND_`, `TRUNK_`, `BRANCH_` and `SPINE_`): before the rounding, `add_stand()` adds a wide foot below that side, centred under the weight, with an open gap (`STAND_GAP`) so it never touches the drawing itself. `grow_trunk()` grows a curved trunk from the middle of the foot to the centre of the model, with up to two branches; branches are skipped where the landscape already reaches the foot. The model leans 5° forwards so its weight is over the foot. After the rounding, `weak_spots()` looks for parts that would snap, `spine()` thickens them, and the rounding is repeated. The sole is then cut flat. The script prints how far the print can tilt before it falls over.
 8. Join separate islands with low bars, and drop tiny ones.
 9. Write `output.scad`, and save the progress pictures to `steps/`.
 10. Check every layer and warn if anything needs supports. Gaps under about 1.5 mm are allowed, because printers bridge them easily.
