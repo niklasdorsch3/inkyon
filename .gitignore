@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.stl
+
+# Made by the script
+output.scad
+archive/
+steps/
+
+# Personal pictures stay on this computer
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
